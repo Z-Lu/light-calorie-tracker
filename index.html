@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>轻卡 - Smart Calorie Tracker</title>
+  <style>
+    :root{
+      --primary:#6366f1;
+      --accent:#06b6d4;
+      --green:#22c55e;
+      --orange:#f59e0b;
+      --red:#ef4444;
+      --bg:#f8fafc;
+      --card:#ffffff;
+      --text:#0f172a;
+      --text-secondary:#475569;
+      --text-muted:#94a3b8;
+      --border:#e2e8f0;
+      --shadow:0 10px 30px rgba(15,23,42,.08);
+      --radius:20px;
+    }
+    *{box-sizing:border-box}
+    html,body{width:100%;max-width:100%;overflow-x:hidden;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+    a{text-decoration:none;color:inherit}
+    img{max-width:100%;display:block}
+    button,input{font:inherit}
+    .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:rgba(15,23,42,.92);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:9999;opacity:0;pointer-events:none;transition:.25s}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(-8px)}
+    .landing{min-height:100vh;background:linear-gradient(180deg,#eff6ff 0%,#f8fafc 55%,#fff 100%);position:relative;overflow:hidden}
+    .landing-bg{position:absolute;inset:0;pointer-events:none}
+    .particle{position:absolute;border-radius:999px;animation:float linear infinite;filter:blur(.2px)}
+    @keyframes float{from{transform:translateY(20vh);opacity:0}15%{opacity:1}to{transform:translateY(-120vh);opacity:0}}
+    .landing-nav,.hero,.features-section,.app-header-inner,.app-content{width:min(100%,1200px);margin:0 auto;padding-left:16px;padding-right:16px}
+    .landing-nav{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;padding-top:20px;padding-bottom:20px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .brand-icon{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;font-size:22px;box-shadow:var(--shadow)}
+    .brand-name{font-size:22px;font-weight:800}
+    .brand-tag{font-size:12px;color:var(--text-muted)}
+    .nav-links{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+    .nav-links a{color:var(--text-secondary);font-weight:600}
+    .nav-cta{padding:10px 16px;border-radius:999px;background:var(--primary)!important;color:#fff!important;box-shadow:var(--shadow)}
+    .hero{position:relative;z-index:2;display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:center;padding:24px 16px 56px}
+    .hero h1{font-size:clamp(34px,5vw,60px);line-height:1.08;margin:0 0 16px}
+    .gradient-text{background:linear-gradient(135deg,var(--primary),var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+    .hero p{font-size:clamp(14px,1.6vw,18px);line-height:1.8;color:var(--text-secondary);max-width:56ch}
+    .hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+    .btn-hero,.btn,.select-btn,.meal-tab,.activity-option,.nav-item{cursor:pointer}
+    .btn-hero,.btn{border:none;border-radius:14px;padding:12px 18px;font-weight:700}
+    .btn-hero-primary,.btn-primary{background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;box-shadow:var(--shadow)}
+    .btn-hero-ghost,.btn-secondary{background:#fff;color:var(--text);border:1px solid var(--border)}
+    .hero-visual{position:relative;min-width:0}
+    .phone-mockup{max-width:420px;margin:0 auto;background:#111827;padding:12px;border-radius:34px;box-shadow:0 30px 80px rgba(15,23,42,.18)}
+    .phone-screen{background:#f8fafc;border-radius:26px;padding:16px;min-height:560px}
+    .phone-notch{width:34%;height:18px;background:#111827;border-radius:0 0 14px 14px;margin:0 auto 12px}
+    .mock-header h3,.mock-header p{margin:0}
+    .mock-header p{color:var(--text-muted);font-size:12px}
+    .mock-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+    .mock-stat{background:#fff;border:1px solid var(--border);border-radius:18px;padding:12px}
+    .mock-stat-value{font-size:20px;font-weight:800}
+    .mock-stat-label{font-size:12px;color:var(--text-muted)}
+    .mock-stat.green{background:#f0fdf4}
+    .mock-stat.cyan{background:#ecfeff}
+    .mock-stat.orange{background:#fff7ed}
+    .mock-card{background:#fff;border:1px solid var(--border);border-radius:18px;padding:14px;margin-top:12px}
+    .mock-progress-bar{height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden}
+    .mock-progress-fill{height:100%;width:66%;background:linear-gradient(90deg,var(--primary),var(--accent))}
+    .mock-food-item{display:flex;gap:10px;align-items:center;padding:8px 0}
+    .mock-food-icon{width:34px;height:34px;border-radius:12px;background:#f1f5f9;display:grid;place-items:center}
+    .mock-food-name{font-size:13px;font-weight:700}
+    .mock-food-cal{font-size:12px;color:var(--text-muted)}
+    .float-badge{position:absolute;background:rgba(255,255,255,.86);backdrop-filter:blur(10px);border:1px solid rgba(226,232,240,.8);border-radius:18px;padding:10px 12px;display:flex;gap:10px;align-items:center;box-shadow:var(--shadow)}
+    .badge-icon{width:32px;height:32px;border-radius:12px;display:grid;place-items:center}
+    .badge-icon.green{background:#dcfce7}
+    .badge-icon.purple{background:#ede9fe}
+    .top-right{top:28px;right:0}
+    .bottom-left{left:0;bottom:20px}
+    .features-section{padding:0 16px 42px}
+    .features-grid,.stats-grid,.add-food-grid,.form-row{display:grid;gap:16px}
+    .features-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .feature-card,.card,.history-day-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+    .feature-card{padding:22px}
+    .feature-icon{width:44px;height:44px;border-radius:16px;display:grid;place-items:center;font-size:20px;margin-bottom:12px}
+    .feature-icon.purple{background:#ede9fe}
+    .feature-icon.cyan{background:#ecfeff}
+    .feature-icon.green{background:#dcfce7}
+    .app-container{display:none;min-height:100vh;padding-bottom:92px}
+    .app-container.active{display:block}
+    .app-header{padding:18px 0 10px}
+    .app-header-inner h1{margin:0;font-size:28px}
+    .app-header-inner p{margin:6px 0 0;color:var(--text-muted)}
+    .app-content{padding:8px 16px 0}
+    .page{display:none}
+    .page.active{display:block}
+    .stats-grid{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px}
+    .stat-card{border-radius:22px;color:#fff;padding:18px;min-width:0}
+    .stat-card.purple{background:linear-gradient(135deg,#7c3aed,#6366f1)}
+    .stat-card.green{background:linear-gradient(135deg,#16a34a,#22c55e)}
+    .stat-card.cyan{background:linear-gradient(135deg,#0891b2,#06b6d4)}
+    .stat-card.orange{background:linear-gradient(135deg,#ea580c,#f59e0b)}
+    .stat-card.red{background:linear-gradient(135deg,#dc2626,#ef4444)}
+    .stat-value{font-size:28px;font-weight:900;line-height:1}
+    .stat-label{margin-top:8px;font-size:13px;opacity:.95}
+    .card{padding:18px;margin-bottom:16px}
+    .circle-progress-wrapper{display:flex;justify-content:center}
+    .circle-progress{position:relative;width:170px;height:170px}
+    .circle-progress svg{transform:rotate(-90deg)}
+    .circle-bg{fill:none;stroke:#e2e8f0;stroke-width:14}
+    .circle-fill{fill:none;stroke:url(#progressGradient);stroke-width:14;stroke-linecap:round;transition:stroke-dashoffset .5s ease}
+    .circle-center{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center}
+    .circle-value{font-size:30px;font-weight:900}
+    .circle-unit{font-size:12px;color:var(--text-muted)}
+    .progress-detail{text-align:center;margin-top:10px;color:var(--text-secondary)}
+    .card-title{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:800;margin-bottom:14px}
+    .card-title-icon{width:34px;height:34px;border-radius:12px;display:grid;place-items:center}
+    .empty-state{text-align:center;padding:28px 10px;color:var(--text-muted)}
+    .empty-icon{font-size:34px;margin-bottom:8px}
+    .food-item,.history-header,.history-food,.history-total{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .food-item{padding:12px 0;border-bottom:1px solid #f1f5f9}
+    .food-item:last-child{border-bottom:none}
+    .food-icon-box{width:42px;height:42px;border-radius:14px;background:#f8fafc;display:grid;place-items:center;font-size:20px;flex:0 0 auto}
+    .food-info{flex:1;min-width:0}
+    .food-name{font-weight:800}
+    .food-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;font-size:12px;color:var(--text-muted)}
+    .delete-btn{border:none;background:#fee2e2;color:#b91c1c;width:36px;height:36px;border-radius:12px}
+    .meal-tabs,.select-group{display:flex;gap:10px;flex-wrap:wrap}
+    .meal-tab,.select-btn{border:1px solid var(--border);background:#fff;border-radius:999px;padding:10px 14px;font-weight:700}
+    .meal-tab.active,.select-btn.active,.activity-option.active{border-color:var(--primary);background:#eef2ff;color:var(--primary)}
+    .search-bar{margin:14px 0}
+    .search-input,.form-input{width:100%;border:1px solid var(--border);border-radius:14px;padding:12px 14px;background:#fff;outline:none}
+    .food-quick-btn{background:#fff;border:1px solid var(--border);border-radius:18px;padding:14px;text-align:center;box-shadow:var(--shadow)}
+    .food-quick-btn.selected{border-color:var(--primary);outline:2px solid rgba(99,102,241,.15)}
+    .food-quick-icon{font-size:28px;margin-bottom:8px}
+    .food-quick-name{font-weight:800;font-size:14px}
+    .food-quick-cal{font-size:12px;color:var(--text-muted);margin-top:4px}
+    .api-tip{display:flex;gap:10px;align-items:flex-start;background:#f8fafc;border:1px solid var(--border);padding:12px;border-radius:14px;margin-bottom:14px}
+    .api-tip-icon{font-size:18px}
+    .api-tip-text{font-size:13px;color:var(--text-secondary);line-height:1.6}
+    .form-group{margin-bottom:14px}
+    .form-label{display:block;font-size:13px;font-weight:700;margin-bottom:8px;color:var(--text-secondary)}
+    .form-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .activity-option{border:1px solid var(--border);border-radius:16px;padding:14px;background:#fff}
+    .activity-option .title{font-weight:800}
+    .activity-option .desc{font-size:12px;color:var(--text-muted);margin-top:4px}
+    .bmr-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #f1f5f9}
+    .bmr-row:last-child{border-bottom:none}
+    .bmr-value{font-weight:800}
+    .btn{width:100%}
+    .bottom-nav{position:fixed;left:16px;right:16px;bottom:16px;z-index:1000;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border:1px solid rgba(226,232,240,.9);border-radius:22px;display:grid;grid-template-columns:repeat(4,1fr);padding:8px;box-shadow:var(--shadow)}
+    .nav-item{padding:10px 0;border-radius:16px;text-align:center;color:var(--text-muted)}
+    .nav-item.active{background:#eef2ff;color:var(--primary)}
+    .nav-icon{font-size:18px}
+    .nav-label{font-size:12px;margin-top:4px;font-weight:700}
+    .app-header-back{position:sticky;top:10px;z-index:20;margin:12px 16px 0;border:none;background:#fff;border:1px solid var(--border);border-radius:999px;padding:10px 14px;box-shadow:var(--shadow)}
+    .modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);display:grid;place-items:center;z-index:9999;padding:16px}
+    .modal{width:min(100%,380px);background:#fff;border-radius:24px;padding:20px;box-shadow:var(--shadow)}
+    .modal-buttons{display:flex;gap:10px;margin-top:16px}
+    .modal-btn{flex:1;border:none;border-radius:14px;padding:12px 14px;font-weight:700}
+    .modal-btn-cancel{background:#f1f5f9}
+    .modal-btn-confirm{background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff}
+    .history-day-card {background:#fff;border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:14px;}
+    .history-day-header {display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px;cursor:pointer;}
+    .history-day-left {min-width:0;}
+    .history-date {font-size:16px;font-weight:800;color:var(--text);}
+    .history-summary {margin-top:4px;font-size:13px;color:var(--text-muted);}
+    .history-day-right {display:flex;align-items:center;gap:10px;flex-shrink:0;}
+    .history-total-badge {background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px;white-space:nowrap;}
+    .history-arrow {font-size:14px;color:var(--text-muted);}
+    .history-detail {border-top:1px solid #f1f5f9;padding:10px 16px 16px;background:#fafcff;}
+    .history-food-card {display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #eef2f7;border-radius:16px;padding:12px;margin-top:10px;}
+    .history-food-icon {width:42px;height:42px;border-radius:14px;background:#f8fafc;display:grid;place-items:center;font-size:20px;flex:0 0 auto;}
+    .history-food-main {flex:1;min-width:0;}
+    .history-food-name {font-size:14px;font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .history-food-meta {display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--text-muted);margin-top:4px;}
+    .history-food-cal {font-size:14px;font-weight:800;color:var(--primary);flex-shrink:0;}
+    @media (max-width:1024px){.hero{grid-template-columns:1fr}.features-grid,.stats-grid,.add-food-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media (max-width:768px){.landing-nav{flex-direction:column;align-items:flex-start;gap:12px}.hero{padding-top:10px}.stats-grid,.features-grid,.add-food-grid,.form-row{grid-template-columns:1fr}.phone-mockup{transform:scale(.95);transform-origin:top center}.bottom-nav{left:10px;right:10px;bottom:10px}.nav-label{font-size:11px}}
+    @media (max-width:480px){.hero h1{font-size:28px}.hero-actions{flex-direction:column}.btn-hero,.btn{width:100%}.phone-screen{min-height:520px}.circle-progress{width:150px;height:150px}}
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast"></div>
+  <div class="landing" id="landing-page">
+    <div class="landing-bg" id="landing-bg"></div>
+    <div class="landing-nav">
+      <a href="#" class="brand">
+        <div class="brand-icon">🥗</div>
+        <div>
+          <div class="brand-name">轻卡</div>
+          <div class="brand-tag">Smart Calorie Tracker</div>
+        </div>
+      </a>
+      <div class="nav-links">
+        <a href="#features">功能</a>
+        <a href="#" onclick="scrollToFeatures(event)">关于</a>
+        <a href="#" class="nav-cta" onclick="enterApp()">开始体验</a>
+      </div>
+    </div>
+    <div class="hero">
+      <div class="hero-content">
+        <h1>吃得明白<br><span class="gradient-text">活得精彩</span></h1>
+        <p>用 AI 驱动的智能热量追踪，轻松管理你的每一餐。无需注册，打开即用，让健康饮食变得简单有趣。</p>
+        <div class="hero-actions">
+          <button class="btn-hero btn-hero-primary" onclick="enterApp()">立即体验 →</button>
+          <button class="btn-hero btn-hero-ghost" onclick="scrollToFeatures(event)">了解更多</button>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="phone-mockup"><div class="phone-screen"><div class="phone-notch"></div><div class="phone-screen-content"><div class="mock-header"><h3>4月6日 星期日</h3><p>热量管理</p></div><div class="mock-stats"><div class="mock-stat"><div class="mock-stat-value">2000</div><div class="mock-stat-label">目标摄入</div></div><div class="mock-stat green"><div class="mock-stat-value">1320</div><div class="mock-stat-label">已摄入</div></div><div class="mock-stat cyan"><div class="mock-stat-value">680</div><div class="mock-stat-label">剩余可摄入</div></div><div class="mock-stat orange"><div class="mock-stat-value">680</div><div class="mock-stat-label">热量缺口</div></div></div><div class="mock-card"><div style="font-size:13px;font-weight:700;margin-bottom:8px;color:#0f172a;">今日进度</div><div class="mock-progress-bar"><div class="mock-progress-fill"></div></div><div style="text-align:right;font-size:10px;color:#94a3b8;">1320 / 2000 千卡</div></div><div class="mock-card"><div style="font-size:13px;font-weight:700;margin-bottom:10px;color:#0f172a;">今日饮食</div><div class="mock-food-item"><div class="mock-food-icon">🥐</div><div><div class="mock-food-name">牛角面包</div><div class="mock-food-cal">280 千卡</div></div></div><div class="mock-food-item"><div class="mock-food-icon">🍱</div><div><div class="mock-food-name">鸡胸肉便当</div><div class="mock-food-cal">520 千卡</div></div></div><div class="mock-food-item"><div class="mock-food-icon">🥤</div><div><div class="mock-food-name">酸奶</div><div class="mock-food-cal">120 千卡</div></div></div></div></div></div></div>
+        <div class="float-badge top-right"><div class="badge-icon green">✅</div><div class="badge-text"><strong>目标达成</strong> <span>连续 7 天</span></div></div>
+        <div class="float-badge bottom-left"><div class="badge-icon purple">🔥</div><div class="badge-text"><strong>-2.5 kg</strong> <span>本月减重</span></div></div>
+      </div>
+    </div>
+    <div class="features-section" id="features"><div class="features-grid"><div class="feature-card"><div class="feature-icon purple">📸</div><h3>AI 拍照识别</h3><p>拍一张照片，AI 自动识别食物种类并估算热量，告别手动查询的麻烦。</p></div><div class="feature-card"><div class="feature-icon cyan">📊</div><h3>科学 BMR 计算</h3><p>基于 Mifflin-St Jeor 公式，结合你的身体数据和活动量，精准推荐每日摄入目标。</p></div><div class="feature-card"><div class="feature-icon green">🎯</div><h3>目标追踪</h3><p>实时可视化你的摄入进度，减脂、增肌还是保持，一切尽在掌控。</p></div></div></div>
+  </div>
+
+  <div class="app-container" id="app-container">
+    <button class="app-header-back" onclick="backToLanding()">← 返回首页</button>
+    <div id="page-home" class="page active">
+      <div class="app-header"><div class="app-header-inner"><h1 id="today-date">今天</h1><p>轻卡 · 热量管理</p></div></div>
+      <div class="app-content">
+        <div class="stats-grid">
+          <div class="stat-card purple" id="card-target"><div class="stat-value" id="stat-target">2000</div><div class="stat-label">目标摄入 (千卡)</div></div>
+          <div class="stat-card green" id="card-consumed"><div class="stat-value" id="stat-consumed">0</div><div class="stat-label">已摄入 (千卡)</div></div>
+          <div class="stat-card cyan" id="card-remaining"><div class="stat-value" id="stat-remaining">2000</div><div class="stat-label">剩余可摄入 (千卡)</div></div>
+          <div class="stat-card orange" id="card-deficit"><div class="stat-value" id="stat-deficit">0</div><div class="stat-label">热量缺口 (千卡)</div></div>
+        </div>
+        <div class="card"><div class="circle-progress-wrapper"><div class="circle-progress"><svg width="160" height="160" viewBox="0 0 160 160"><defs><linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" style="stop-color:var(--primary)" /><stop offset="100%" style="stop-color:var(--accent)" /></linearGradient></defs><circle class="circle-bg" cx="80" cy="80" r="68"></circle><circle class="circle-fill" id="circle-fill" cx="80" cy="80" r="68" stroke-dasharray="427.26" stroke-dashoffset="427.26"></circle></svg><div class="circle-center"><div class="circle-value" id="circle-percent">0%</div><div class="circle-unit">今日进度</div></div></div></div><div class="progress-detail"><span id="consumed-detail">0</span> / <span id="target-detail">2000</span> 千卡</div></div>
+        <div class="card"><div class="card-title"><div class="card-title-icon" style="background:#eef2ff;">🍽️</div> 今日饮食记录</div><div id="food-list"><div class="empty-state"><div class="empty-icon">🍽️</div><h4>还没有记录</h4><p>点击底部「添加」开始记录你的饮食</p></div></div></div>
+      </div>
+    </div>
+
+    <div id="page-camera" class="page">
+      <div class="app-header"><div class="app-header-inner"><h1>➕ 添加食物</h1><p>选择或搜索你吃了什么</p></div></div>
+      <div class="app-content">
+        <div class="meal-tabs"><button class="meal-tab active" data-meal="breakfast" onclick="setMealType('breakfast')">🌅 早餐</button><button class="meal-tab" data-meal="lunch" onclick="setMealType('lunch')">☀️ 午餐</button><button class="meal-tab" data-meal="dinner" onclick="setMealType('dinner')">🌙 晚餐</button><button class="meal-tab" data-meal="snack" onclick="setMealType('snack')">🍪 加餐</button></div>
+        <div class="search-bar"><input type="text" class="search-input" id="food-search-grid" placeholder="搜索食物..." oninput="filterFoods()"></div>
+        <div class="card">
+          <div class="card-title"><div class="card-title-icon" style="background:#eef2ff;">🔎</div> 文字输入生成热量</div>
+          <div class="form-group"><label class="form-label">食物名称</label><input type="text" class="form-input" id="food-search" placeholder="例如：牛肉面、麻辣香锅、苹果"></div>
+          <div class="form-row"><div class="form-group"><label class="form-label">数量</label><input type="number" class="form-input" id="food-amount" value="1" min="1" step="1"></div><div class="form-group"><label class="form-label">单位</label><input type="text" class="form-input" id="food-unit" placeholder="份 / 个 / 碗 / 杯" value="份"></div></div>
+          <button class="btn btn-primary" style="margin-top:6px;" onclick="updateSearchResult()">🔎 搜索热量</button>
+          <div id="search-result-box" style="display:none;margin-top:12px;padding:14px;border:1px solid var(--border);border-radius:16px;background:#f8fafc;"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;"><div><div id="search-food-name" style="font-weight:800;font-size:16px;color:var(--text);"></div><div id="search-food-meta" style="font-size:13px;color:var(--text-muted);margin-top:4px;"></div></div><div style="text-align:right;"><div id="search-food-total-cal" style="font-size:18px;font-weight:900;color:var(--primary);"></div><div style="font-size:12px;color:var(--text-muted);">总热量</div></div></div><button class="btn btn-primary" style="margin-top:12px;" onclick="addSearchedFood()">添加到今日记录</button></div>
+        </div>
+        <div class="add-food-grid" id="food-grid"></div>
+        <div class="card">
+          <div class="card-title"><div class="card-title-icon" style="background:#e0e7ff;">📸</div> AI 图片识别</div>
+          <div class="api-tip"><div class="api-tip-icon">💡</div><div class="api-tip-text">设置百炼 API Key 后，上传图片即可自动识别食物并估算热量。</div></div>
+          <div class="form-group"><label class="form-label">可选备注（帮助提升识别准确率）</label><input type="text" class="form-input" id="photo-note" placeholder="例如：这是外卖一份、少油、半份、加了鸡胸肉"></div>
+          <div id="camera-ui"><button class="btn btn-secondary" onclick="uploadPhoto()">🖼️ 上传图片识别</button><input type="file" id="photo-input" accept="image/*" style="display:none;" onchange="handlePhotoSelected(event)"></div>
+          <div id="photo-preview-container" style="display:none;margin-top:12px;"><div style="position:relative;width:100%;height:200px;background:#f8fafc;border-radius:12px;overflow:hidden;"><img id="photo-preview" style="width:100%;height:100%;object-fit:cover;"><button onclick="clearPhoto()" style="position:absolute;top:8px;right:8px;background:rgba(255,255,255,0.9);border:none;border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer;">清除</button></div><button id="recognize-btn" class="btn btn-primary" onclick="recognizeFood()" style="margin-top:12px;" disabled>🤖 识别热量</button><div id="recognize-result" style="display:none;margin-top:16px;padding:16px;background:#f0fdf4;border-radius:12px;border:1px solid #bbf7d0;"><h4 style="color:#166534;font-size:15px;margin-bottom:8px;">识别结果：</h4><div id="recognize-food-name" style="font-size:18px;font-weight:700;color:var(--text);margin-bottom:8px;"></div><div id="recognize-food-cal" style="font-size:14px;color:var(--text-secondary);margin-bottom:12px;"></div><div style="display:flex;gap:8px;"><button class="btn btn-primary" onclick="addRecognizedFood()" style="flex:1;">添加到记录</button><button class="btn btn-danger" onclick="clearRecognizeResult()" style="flex:1;">取消</button></div></div></div>
+        </div>
+        <div class="card" id="custom-food-card"><div class="card-title"><div class="card-title-icon" style="background:#fef3c7;">✏️</div> 手动添加</div><div class="form-group"><label class="form-label">食物名称</label><input type="text" class="form-input" id="custom-food-name" placeholder="例如：红烧牛肉面"></div><div class="form-row"><div class="form-group"><label class="form-label">热量 (千卡)</label><input type="number" class="form-input" id="custom-food-cal" placeholder="500"></div><div class="form-group"><label class="form-label">份量 (克)</label><input type="number" class="form-input" id="custom-food-weight" placeholder="300"></div></div><button class="btn btn-primary" onclick="addCustomFood()">添加到今日记录</button></div>
+      </div>
+    </div>
+
+    <div id="page-history" class="page"><div class="app-header"><div class="app-header-inner"><h1>📊 历史记录</h1><p>查看你的饮食记录</p></div></div><div class="app-content" id="history-list"><div class="empty-state"><div class="empty-icon">📋</div><h4>暂无历史记录</h4><p>开始记录你的饮食吧</p></div></div></div>
+
+    <div id="page-profile" class="page">
+      <div class="app-header"><div class="app-header-inner"><h1>👤 个人设置</h1><p>配置你的身体数据和目标</p></div></div>
+      <div class="app-content">
+        <div class="card"><div class="card-title"><div class="card-title-icon" style="background:#ede9fe;">📋</div> 基本信息</div><div class="form-group"><label class="form-label">性别</label><div class="select-group"><div class="select-btn" id="gender-male" onclick="setGender('male')">♂ 男</div><div class="select-btn" id="gender-female" onclick="setGender('female')">♀ 女</div></div></div><div class="form-row"><div class="form-group"><label class="form-label">年龄</label><input type="number" class="form-input" id="age" placeholder="25"></div><div class="form-group"><label class="form-label">身高 (cm)</label><input type="number" class="form-input" id="height" placeholder="170"></div></div><div class="form-group"><label class="form-label">体重 (kg)</label><input type="number" class="form-input" id="weight" placeholder="65" step="0.1"></div></div>
+        <div class="card"><div class="card-title"><div class="card-title-icon" style="background:#dcfce7;">🏃</div> 活动与目标</div><div class="form-group"><label class="form-label">日常活动量</label><div id="activity-options"><div class="activity-option" data-value="1.2" onclick="setActivity(1.2)"><div class="title">🪑 久坐不动</div><div class="desc">几乎不运动</div></div><div class="activity-option" data-value="1.375" onclick="setActivity(1.375)"><div class="title">🚶 轻度活动</div><div class="desc">每周运动 1-3 次</div></div><div class="activity-option active" data-value="1.55" onclick="setActivity(1.55)"><div class="title">🏃 中度活动</div><div class="desc">每周运动 3-5 次</div></div><div class="activity-option" data-value="1.725" onclick="setActivity(1.725)"><div class="title">💪 高度活动</div><div class="desc">每周运动 6-7 次</div></div><div class="activity-option" data-value="1.9" onclick="setActivity(1.9)"><div class="title">🔥 极高活动</div><div class="desc">体力劳动者 / 运动员</div></div></div></div><div class="form-group"><label class="form-label">目标</label><div class="select-group"><div class="select-btn" id="goal-lose" onclick="setGoal('lose')">📉 减脂</div><div class="select-btn active" id="goal-maintain" onclick="setGoal('maintain')">⚖️ 保持</div><div class="select-btn" id="goal-gain" onclick="setGoal('gain')">📈 增肌</div></div></div></div>
+        <div class="card"><div class="card-title"><div class="card-title-icon" style="background:#e0e7ff;">🔐</div> 百炼设置</div><div class="form-group"><label class="form-label">百炼 API Key</label><input type="password" class="form-input" id="bailian-api-key-profile" placeholder="输入你的百炼 API Key"><div style="font-size:12px;color:var(--text-muted);margin-top:6px;">用于文字热量生成和图片识别，保存在本地浏览器。</div></div><button class="btn btn-primary" onclick="saveBailianKey()">💾 保存百炼 Key</button></div>
+        <div class="card bmr-card" id="bmr-card" style="display:none;"><div class="card-title"><div class="card-title-icon" style="background:#dbeafe;">📐</div> 计算结果</div><div class="bmr-row"><span>基础代谢率 (BMR)</span><span class="bmr-value" id="bmr-value">-- 千卡/天</span></div><div class="bmr-row"><span>每日总消耗 (TDEE)</span><span class="bmr-value" id="tdee-value">-- 千卡/天</span></div><div class="bmr-row"><span>建议摄入目标</span><span class="bmr-value" id="target-value" style="font-size:18px;">-- 千卡/天</span></div></div>
+        <button class="btn btn-primary" onclick="saveProfile()">💾 保存基础数据</button>
+        <button class="btn btn-danger" onclick="clearAllData()">🗑️ 清除所有数据</button>
+      </div>
+    </div>
+
+    <div class="bottom-nav"><div class="nav-item active" onclick="showPage('home')"><div class="nav-icon">🏠</div><div class="nav-label">首页</div></div><div class="nav-item" onclick="showPage('camera')"><div class="nav-icon">➕</div><div class="nav-label">添加</div></div><div class="nav-item" onclick="showPage('history')"><div class="nav-icon">📊</div><div class="nav-label">记录</div></div><div class="nav-item" onclick="showPage('profile')"><div class="nav-icon">👤</div><div class="nav-label">我的</div></div></div>
+  </div>
+
+  <script>
+    const STORAGE_KEYS = { userData: 'qk_userData', foodPrefix: 'qk_foods_' };
+    let userData = {};
+    let currentMealType = 'breakfast';
+    let selectedQuickFood = null;
+    let tempPhotoBase64 = null;
+    let recognizedFood = null;
+    let searchedFoodItem = null;
+
+    const FOOD_DATABASE = [
+      { icon:'🥐',name:'牛角面包',cal:280,category:'breakfast' },
+      { icon:'🥚',name:'水煮蛋 (2个)',cal:140,category:'breakfast' },
+      { icon:'🥛',name:'牛奶 (250ml)',cal:160,category:'breakfast' },
+      { icon:'🧇',name:'华夫饼',cal:310,category:'breakfast' },
+      { icon:'🥣',name:'燕麦粥',cal:180,category:'breakfast' },
+      { icon:'🫓',name:'煎饼果子',cal:350,category:'breakfast' },
+      { icon:'🥪',name:'三明治',cal:380,category:'lunch' },
+      { icon:'🍱',name:'鸡胸肉便当',cal:520,category:'lunch' },
+      { icon:'🍜',name:'牛肉面',cal:550,category:'lunch' },
+      { icon:'🍚',name:'米饭 (一碗)',cal:200,category:'lunch' },
+      { icon:'🥗',name:'蔬菜沙拉',cal:150,category:'lunch' },
+      { icon:'🍲',name:'番茄蛋汤',cal:120,category:'lunch' },
+      { icon:'🐟',name:'清蒸鱼',cal:230,category:'dinner' },
+      { icon:'🥦',name:'西兰花炒虾仁',cal:190,category:'dinner' },
+      { icon:'🍗',name:'烤鸡腿',cal:350,category:'dinner' },
+      { icon:'🥘',name:'麻婆豆腐',cal:260,category:'dinner' },
+      { icon:'🍝',name:'意面',cal:480,category:'dinner' },
+      { icon:'🥩',name:'牛排',cal:450,category:'dinner' },
+      { icon:'🍎',name:'苹果',cal:80,category:'snack' },
+      { icon:'🍌',name:'香蕉',cal:105,category:'snack' },
+      { icon:'🥤',name:'酸奶',cal:120,category:'snack' },
+      { icon:'🍫',name:'巧克力 (30g)',cal:160,category:'snack' },
+      { icon:'🥜',name:'坚果 (30g)',cal:180,category:'snack' },
+      { icon:'☕',name:'拿铁咖啡',cal:190,category:'snack' }
+    ];
+
+    function init(){
+      loadData();
+      updateDate();
+      loadUserDataUI();
+      updateHomeStats();
+      renderFoodList();
+      renderHistory();
+      renderFoodGrid();
+      initCameraButton();
+      loadApiKey();
+      loadPhotoNote();
+      bindSearchEnter();
+      createParticles();
+      updateSearchResult();
+    }
+
+    function loadData(){ try{ userData = JSON.parse(localStorage.getItem(STORAGE_KEYS.userData)) || { gender:'male', activity:1.55, goal:'maintain', target:2000 }; }catch(e){ userData = { gender:'male', activity:1.55, goal:'maintain', target:2000 }; } }
+    function getTodayKey(){ return new Date().toISOString().split('T')[0]; }
+    function getTodayFoods(){ try{return JSON.parse(localStorage.getItem(STORAGE_KEYS.foodPrefix + getTodayKey())) || []; }catch(e){ return []; } }
+    function saveTodayFoods(foods){ localStorage.setItem(STORAGE_KEYS.foodPrefix + getTodayKey(), JSON.stringify(foods)); }
+
+    function loadApiKey(){ const keyInput=document.getElementById('bailian-api-key-profile'); const savedKey=localStorage.getItem('bailian_api_key'); if(keyInput&&savedKey) keyInput.value=savedKey; }
+    function saveBailianKey(){ const key=document.getElementById('bailian-api-key-profile').value.trim(); localStorage.setItem('bailian_api_key', key); showToast('百炼 API Key 已保存'); }
+    function loadPhotoNote(){ const noteInput=document.getElementById('photo-note'); const saved=localStorage.getItem('photo_note'); if(noteInput && saved) noteInput.value=saved; }
+    function bindPhotoNoteStorage(){ const noteInput=document.getElementById('photo-note'); if(!noteInput) return; noteInput.addEventListener('change', e => localStorage.setItem('photo_note', e.target.value.trim())); }
+    function bindSearchEnter(){ ['food-search','food-amount','food-unit'].forEach(id=>{ const el=document.getElementById(id); if(el) el.addEventListener('keydown',e=>{ if(e.key==='Enter') updateSearchResult(); }); }); }
+
+    function createParticles(){ const bg=document.getElementById('landing-bg'); if(!bg) return; for(let i=0;i<20;i++){ const p=document.createElement('div'); p.className='particle'; const size=Math.random()*4+2; p.style.cssText=`width:${size}px;height:${size}px;left:${Math.random()*100}%;background:rgba(${Math.random()>0.5?'99,102,241':'6,182,212'},${Math.random()*0.3+.1});animation-duration:${Math.random()*10+10}s;animation-delay:${Math.random()*-20}s;`; bg.appendChild(p); } }
+    function enterApp(){ document.getElementById('landing-page').style.display='none'; document.getElementById('app-container').classList.add('active'); showPage('home'); }
+    function backToLanding(){ document.getElementById('app-container').classList.remove('active'); document.getElementById('landing-page').style.display=''; }
+    function scrollToFeatures(e){ e.preventDefault(); document.getElementById('features').scrollIntoView({behavior:'smooth'}); }
+
+    function showPage(page){ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active')); document.getElementById('page-'+page).classList.add('active'); const navIdx=['home','camera','history','profile'].indexOf(page); if(navIdx>=0) document.querySelectorAll('.nav-item')[navIdx].classList.add('active'); if(page==='home'){ updateHomeStats(); renderFoodList(); } if(page==='history') renderHistory(); if(page==='camera'){ renderFoodGrid(); loadPhotoNote(); updateSearchResult(); } if(page==='profile'){ loadApiKey(); } }
+    function updateDate(){ const today=new Date(); const opts={month:'long',day:'numeric',weekday:'long'}; document.getElementById('today-date').textContent=today.toLocaleDateString('zh-CN', opts); }
+
+    function updateHomeStats(){ const target=userData.target||2000; const foods=getTodayFoods(); const consumed=foods.reduce((s,f)=>s+f.calories,0); const remaining=Math.max(target-consumed,0); const deficit=target-consumed; const pct=Math.min((consumed/target)*100,100); document.getElementById('stat-target').textContent=target; document.getElementById('stat-consumed').textContent=consumed; document.getElementById('stat-remaining').textContent=remaining; document.getElementById('stat-deficit').textContent=deficit; document.getElementById('consumed-detail').textContent=consumed; document.getElementById('target-detail').textContent=target; document.getElementById('circle-percent').textContent=Math.round(pct)+'%'; const circumference=2*Math.PI*68; document.getElementById('circle-fill').style.strokeDashoffset=circumference*(1-pct/100); document.getElementById('card-consumed').className = consumed>target ? 'stat-card red' : 'stat-card green'; }
+
+    function renderFoodList(){ const foods=getTodayFoods(), container=document.getElementById('food-list'); if(foods.length===0){ container.innerHTML=`<div class="empty-state"><div class="empty-icon">🍽️</div><h4>还没有记录</h4><p>点击底部「添加」开始记录你的饮食</p></div>`; return; } container.innerHTML=foods.map(f=>`<div class="food-item"><div class="food-icon-box">${f.icon||'🍽️'}</div><div class="food-info"><div class="food-name">${f.name}</div><div class="food-meta"><span class="food-calories">${f.calories} 千卡</span><span class="food-time">${f.time}</span></div></div><button class="delete-btn" onclick="deleteFood('${f.id}')">✕</button></div>`).join(''); }
+
+    function initCameraButton(){ const recognizeBtn=document.getElementById('recognize-btn'), photoInput=document.getElementById('photo-input'); if(recognizeBtn&&photoInput){ recognizeBtn.disabled=true; photoInput.accept='image/*'; } }
+    function deleteFood(id){ showConfirm('删除记录','确定要删除这条饮食记录吗？',()=>{ let foods=getTodayFoods().filter(f=>f.id!==id); saveTodayFoods(foods); renderFoodList(); updateHomeStats(); showToast('已删除'); }); }
+
+    function setMealType(type){ currentMealType=type; document.querySelectorAll('.meal-tab').forEach(t=>t.classList.toggle('active', t.dataset.meal===type)); selectedQuickFood=null; renderFoodGrid(); }
+    function renderFoodGrid(){ const grid=document.getElementById('food-grid'); if(!grid) return; const items=FOOD_DATABASE.filter(f=>f.category===currentMealType); grid.innerHTML=items.map((f,i)=>`<div class="food-quick-btn ${selectedQuickFood===i?'selected':''}" onclick="selectQuickFood(${i}, '${f.icon}', '${f.name}', ${f.cal})"><div class="food-quick-icon">${f.icon}</div><div class="food-quick-name">${f.name}</div><div class="food-quick-cal">${f.cal} 千卡 / 份</div></div>`).join(''); }
+
+    function normalizeFoodName(name){ return (name||'').trim().toLowerCase(); }
+    function getMatchedFood(keyword){ if(!keyword) return null; const k=normalizeFoodName(keyword); let item=FOOD_DATABASE.find(f=>normalizeFoodName(f.name)===k); if(item) return item; item=FOOD_DATABASE.find(f=>normalizeFoodName(f.name).includes(k)||k.includes(normalizeFoodName(f.name))); return item||null; }
+
+    function filterFoods(){ renderFoodGrid(); }
+    async function updateSearchResult(){ const keyword=document.getElementById('food-search')?.value.trim()||''; const amount=parseInt(document.getElementById('food-amount')?.value)||1; const unit=document.getElementById('food-unit')?.value.trim()||'份'; const box=document.getElementById('search-result-box'); if(!keyword){ searchedFoodItem=null; if(box) box.style.display='none'; return; } const match=getMatchedFood(keyword); if(match){ const totalCal=match.cal*amount; searchedFoodItem={ icon:match.icon, name:match.name, calories:totalCal, baseCal:match.cal, amount, unit, source:'local' }; if(box){ box.style.display='block'; document.getElementById('search-food-name').textContent=match.name; document.getElementById('search-food-meta').textContent=`${match.cal} 千卡 / ${unit} × ${amount}`; document.getElementById('search-food-total-cal').textContent=`${totalCal} 千卡`; } return; } if(box){ box.style.display='block'; document.getElementById('search-food-name').textContent='正在调用模型识别...'; document.getElementById('search-food-meta').textContent='请稍候，正在根据文字估算热量'; document.getElementById('search-food-total-cal').textContent='...'; } await generateFoodByModel(keyword, amount, unit); }
+
+    async function generateFoodByModel(keyword, amount, unit){ const apiKey=localStorage.getItem('bailian_api_key') || ''; if(!apiKey){ searchedFoodItem=null; document.getElementById('search-food-name').textContent='请先在我的里填写百炼 API Key'; document.getElementById('search-food-meta').textContent='无法调用模型生成热量'; document.getElementById('search-food-total-cal').textContent='--'; return; } try{ const prompt=`请根据食物名称估算热量，只输出严格 JSON，不要多余文字。\n食物名称：${keyword}\n数量：${amount}\n单位：${unit}\n\n输出格式：\n{\n  "name": "食物名称",\n  "baseCal": 500,\n  "totalCal": 1000,\n  "reason": "简短说明"\n}`; const resp=await fetch('https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',{ method:'POST', headers:{ 'Authorization':`Bearer ${apiKey}`,'Content-Type':'application/json' }, body:JSON.stringify({ model:'qwen-plus', messages:[{ role:'system', content:'你是一个专业的食物热量估算助手，只输出 JSON。' },{ role:'user', content:prompt }], temperature:0.2 })}); if(!resp.ok){ const errText=await resp.text(); throw new Error(errText || resp.statusText); } const data=await resp.json(); const content=data?.choices?.[0]?.message?.content || ''; const parsed=parseFoodResult(content); const baseCal=parseInt(parsed.baseCal || parsed.calories || 0) || 0; const totalCal=parseInt(parsed.totalCal || (baseCal * amount) || 0) || 0; const name=parsed.name || keyword; searchedFoodItem={ icon:'🍽️', name, calories:totalCal, baseCal, amount, unit, source:'model', reason:parsed.reason || '' }; document.getElementById('search-food-name').textContent=name; document.getElementById('search-food-meta').textContent=`${baseCal} 千卡 / ${unit} × ${amount}${parsed.reason ? ' · ' + parsed.reason : ''}`; document.getElementById('search-food-total-cal').textContent=`${totalCal} 千卡`; }catch(error){ console.error(error); searchedFoodItem=null; document.getElementById('search-food-name').textContent='生成失败'; document.getElementById('search-food-meta').textContent=error.message; document.getElementById('search-food-total-cal').textContent='--'; } }
+    function addSearchedFood(){ if(!searchedFoodItem) return showToast('请先输入食物并生成热量'); addFoodToRecord(searchedFoodItem.icon || '🍽️', `${searchedFoodItem.name} × ${searchedFoodItem.amount}${searchedFoodItem.unit}`, searchedFoodItem.calories); document.getElementById('food-search').value=''; document.getElementById('food-amount').value=1; document.getElementById('food-unit').value='份'; searchedFoodItem=null; const box=document.getElementById('search-result-box'); if(box) box.style.display='none'; showPage('home'); }
+
+    function selectQuickFood(index, icon, name, cal){ selectedQuickFood=index; renderFoodGrid(); addFoodToRecord(icon, name, cal); selectedQuickFood=null; setTimeout(()=>renderFoodGrid(),200); }
+    function addFoodToRecord(icon, name, cal){ const foods=getTodayFoods(); foods.push({ id:Date.now().toString(), icon, name, calories:cal, meal:currentMealType, time:new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}) }); saveTodayFoods(foods); showToast(`已添加 ${name} (${cal}千卡)`); updateHomeStats(); }
+    function addCustomFood(){ const name=document.getElementById('custom-food-name').value.trim(); const cal=parseInt(document.getElementById('custom-food-cal').value); if(!name) return showToast('请输入食物名称'); if(!cal||cal<=0) return showToast('请输入有效的热量值'); addFoodToRecord('🍽️', name, cal); document.getElementById('custom-food-name').value=''; document.getElementById('custom-food-cal').value=''; document.getElementById('custom-food-weight').value=''; showPage('home'); }
+
+    function renderHistory(){ const keys=[]; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k.startsWith(STORAGE_KEYS.foodPrefix)) keys.push(k); } const container=document.getElementById('history-list'); if(keys.length===0){ container.innerHTML=`<div class="empty-state"><div class="empty-icon">📋</div><h4>暂无历史记录</h4><p>开始记录你的饮食吧</p></div>`; return; } keys.sort().reverse(); container.innerHTML=keys.map(key=>{ const date=key.replace(STORAGE_KEYS.foodPrefix,''); const foods=JSON.parse(localStorage.getItem(key))||[]; const total=foods.reduce((s,f)=>s+f.calories,0); const isToday=date===getTodayKey(); const label=isToday?'今天':date; return `<div class="history-day-card"><div class="history-day-header" onclick="toggleHistory('${date}')"><div class="history-day-left"><div class="history-date">${label}</div><div class="history-summary">${foods.length} 餐 · ${total} 千卡</div></div><div class="history-day-right"><div class="history-total-badge">${total} 千卡</div><span id="arrow-${date}" class="history-arrow">▼</span></div></div><div class="history-detail" id="detail-${date}" style="display:none;">${foods.map(f=>`<div class="history-food-card"><div class="history-food-icon">${f.icon||'🍽️'}</div><div class="history-food-main"><div class="history-food-name">${f.name}</div><div class="history-food-meta"><span>${f.time || '--:--'}</span><span>${f.meal || ''}</span></div></div><div class="history-food-cal">${f.calories} 千卡</div></div>`).join('')}</div></div>`; }).join(''); }
+    function toggleHistory(date){ const detail=document.getElementById('detail-'+date), arrow=document.getElementById('arrow-'+date); if(detail.style.display==='none'){ detail.style.display='block'; arrow.textContent='▲'; } else { detail.style.display='none'; arrow.textContent='▼'; } }
+
+    function loadUserDataUI(){ if(userData.gender) setGender(userData.gender,false); if(userData.age) document.getElementById('age').value=userData.age; if(userData.height) document.getElementById('height').value=userData.height; if(userData.weight) document.getElementById('weight').value=userData.weight; if(userData.activity) setActivity(userData.activity,false); if(userData.goal) setGoal(userData.goal,false); if(userData.bmr) showBMRResults(); }
+    function setGender(gender, save=true){ userData.gender=gender; document.querySelectorAll('[id^="gender-"]').forEach(el=>el.classList.remove('active')); document.getElementById('gender-'+gender).classList.add('active'); if(save) calculateAndSave(); }
+    function setActivity(value, save=true){ userData.activity=value; document.querySelectorAll('.activity-option').forEach(el=>el.classList.toggle('active', parseFloat(el.dataset.value)===value)); if(save) calculateAndSave(); }
+    function setGoal(goal, save=true){ userData.goal=goal; document.querySelectorAll('[id^="goal-"]').forEach(el=>el.classList.remove('active')); document.getElementById('goal-'+goal).classList.add('active'); if(save) calculateAndSave(); }
+
+    function calculateBMR(){ const age=parseInt(document.getElementById('age').value)||25; const height=parseInt(document.getElementById('height').value)||170; const weight=parseFloat(document.getElementById('weight').value)||65; let bmr = userData.gender==='male' ? 10*weight+6.25*height-5*age+5 : 10*weight+6.25*height-5*age-161; const tdee=bmr*userData.activity; let target=tdee; if(userData.goal==='lose') target-=500; if(userData.goal==='gain') target+=300; Object.assign(userData,{age,height,weight,bmr:Math.round(bmr),tdee:Math.round(tdee),target:Math.round(target)}); return userData; }
+    function showBMRResults(){ document.getElementById('bmr-card').style.display='block'; document.getElementById('bmr-value').textContent=userData.bmr+' 千卡/天'; document.getElementById('tdee-value').textContent=userData.tdee+' 千卡/天'; document.getElementById('target-value').textContent=userData.target+' 千卡/天'; }
+    function calculateAndSave(){ calculateBMR(); showBMRResults(); }
+    function saveProfile(){ calculateBMR(); localStorage.setItem(STORAGE_KEYS.userData, JSON.stringify(userData)); showToast('基础数据已保存'); updateHomeStats(); }
+    function clearAllData(){ showConfirm('清除所有数据','确定要清除所有数据吗？此操作不可恢复。',()=>{ localStorage.removeItem(STORAGE_KEYS.userData); for(let i=localStorage.length-1;i>=0;i--){ const k=localStorage.key(i); if(k.startsWith(STORAGE_KEYS.foodPrefix)) localStorage.removeItem(k); } userData={ gender:'male', activity:1.55, goal:'maintain', target:2000 }; loadUserDataUI(); updateHomeStats(); renderFoodList(); showToast('所有数据已清除'); }); }
+
+    function showToast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2500); }
+    function showConfirm(title,message,onConfirm){ closeModal(); const overlay=document.createElement('div'); overlay.className='modal-overlay'; overlay.id='modal-overlay'; overlay.innerHTML=`<div class="modal"><div style="font-size:30px">⚠️</div><div style="font-size:18px;font-weight:800;margin-top:8px;">${title}</div><div style="color:var(--text-secondary);margin-top:8px;line-height:1.7;">${message}</div><div class="modal-buttons"><button class="modal-btn modal-btn-cancel" onclick="closeModal()">取消</button><button class="modal-btn modal-btn-confirm" onclick="confirmModal()">确定</button></div></div>`; overlay._callback=onConfirm; document.body.appendChild(overlay); }
+    function closeModal(runCallback){ const overlay=document.getElementById('modal-overlay'); if(!overlay) return; if(runCallback&&overlay._callback) overlay._callback(); overlay.remove(); }
+    function confirmModal(){ const overlay=document.getElementById('modal-overlay'); if(overlay&&overlay._callback) overlay._callback(); closeModal(); }
+
+    function uploadPhoto(){ document.getElementById('photo-input').click(); }
+    function handlePhotoSelected(event){ const file=event.target.files[0]; if(!file) return; const reader=new FileReader(); reader.onload=e=>{ tempPhotoBase64=e.target.result; document.getElementById('photo-preview').src=tempPhotoBase64; document.getElementById('photo-preview-container').style.display='block'; document.getElementById('recognize-btn').disabled=false; clearRecognizeResult(); }; reader.readAsDataURL(file); }
+    function clearPhoto(){ tempPhotoBase64=null; document.getElementById('photo-preview-container').style.display='none'; document.getElementById('recognize-btn').disabled=true; document.getElementById('photo-input').value=''; clearRecognizeResult(); }
+    function clearRecognizeResult(){ recognizedFood=null; document.getElementById('recognize-result').style.display='none'; document.getElementById('recognize-food-name').textContent=''; document.getElementById('recognize-food-cal').textContent=''; }
+
+    async function recognizeFood(){ if(!tempPhotoBase64) return showToast('请先上传图片'); const apiKey=localStorage.getItem('bailian_api_key') || ''; if(!apiKey) return showToast('请先在我的里填写百炼 API Key'); const note=document.getElementById('photo-note')?.value.trim() || ''; const recognizeBtn=document.getElementById('recognize-btn'); const oldText=recognizeBtn.textContent; recognizeBtn.disabled=true; recognizeBtn.textContent='🔄 识别中...'; try{ const base64=tempPhotoBase64.includes(',')?tempPhotoBase64.split(',')[1]:tempPhotoBase64; const resp=await fetch('https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',{ method:'POST', headers:{ 'Authorization':`Bearer ${apiKey}`,'Content-Type':'application/json' }, body:JSON.stringify({ model:'qwen-vl-plus', messages:[{ role:'system', content:[{ type:'text', text:'你是一个专业的食物热量识别助手。请结合图片和备注识别食物，并输出严格 JSON：{"name":"食物名称","calories":数字,"reason":"简短说明"}。如果无法确定，请给出最可能的食物和估算热量。'}]},{ role:'user', content:[{ type:'image_url', image_url:{ url:`data:image/jpeg;base64,${base64}` }},{ type:'text', text:`请识别这张图片中的食物并估算热量。${note ? '用户备注：' + note : ''}` }]}], temperature:0.2 })}); if(!resp.ok){ const errText=await resp.text(); throw new Error(errText || resp.statusText); } const data=await resp.json(); const content=data?.choices?.[0]?.message?.content || ''; const parsed=parseFoodResult(content); recognizedFood={ name:parsed.name || '识别食物', calories:parsed.calories || 0, reason:parsed.reason || '' }; document.getElementById('recognize-food-name').textContent=recognizedFood.name; document.getElementById('recognize-food-cal').textContent=recognizedFood.calories>0 ? `估算热量: ${recognizedFood.calories} 千卡${recognizedFood.reason ? ' · ' + recognizedFood.reason : ''}` : '请手动确认热量值'; document.getElementById('recognize-result').style.display='block'; }catch(error){ console.error(error); showToast('识别失败：'+error.message); } finally{ recognizeBtn.disabled=false; recognizeBtn.textContent=oldText || '🤖 识别热量'; } }
+    function parseFoodResult(content){ if(!content) return {}; try{ const jsonMatch=content.match(/\{[\s\S]*\}/); if(jsonMatch) return JSON.parse(jsonMatch[0]); }catch(e){} const nameMatch=content.match(/"name"\s*:\s*"([^"]+)"/); const calMatch=content.match(/"calories"\s*:\s*(\d+)/); const reasonMatch=content.match(/"reason"\s*:\s*"([^"]+)"/); return { name:nameMatch ? nameMatch[1] : content.slice(0,20), calories:calMatch ? parseInt(calMatch[1]) : null, reason:reasonMatch ? reasonMatch[1] : '' }; }
+    function addRecognizedFood(){ if(!recognizedFood) return; const name = prompt('食物名称:', recognizedFood.name); if(!name) return; const calories = parseInt(prompt('热量 (千卡):', recognizedFood.calories || 0)); if(!calories || calories<=0) return showToast('请输入有效的热量值'); addFoodToRecord('📷', name, calories); clearPhoto(); showToast(`已添加 ${name} (${calories}千卡)`); }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
